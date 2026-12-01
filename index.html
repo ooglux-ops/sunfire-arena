@@ -566,18 +566,18 @@ function toGLB(j){const uri=j.buffers[0].uri;delete j.buffers[0].uri;const bin=U
  dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,total,true);
  dv.setUint32(12,js.length+jp,true);dv.setUint32(16,0x4E4F534A,true);u.set(js,20);u.fill(32,20+js.length,20+js.length+jp);
  const o=20+js.length+jp;dv.setUint32(o,bin.length+bp,true);dv.setUint32(o+4,0x004E4942,true);u.set(bin,o+8);return out;}
-const BUILD='56';const VQ='?v='+BUILD;
+const BUILD='57';const VQ='?v='+BUILD;
 const MODELS={};const gl=new GLTFLoader();gl.setMeshoptDecoder(MeshoptDecoder);
 const MODEL_FILES=['skull_hopper','demon','orc_brute','imp','raptor','trex','trike','spider','wasp','bull','gunbot','drone','mech','alien_large','alien_small','alien_mite'];
 const CITY_FILES=['k_ambulance','k_box','k_cone','k_garbage-truck','k_police','k_sedan','k_suv','k_taxi','k_truck','k_van','q_AC','q_AC_Stacked','q_Antenna_1','q_Fence','q_Light_Street_1','q_Light_Street_2','q_Pipe_1','q_Sign_1','q_Sign_2','q_Sign_3','q_Sign_4','q_Sign_Stop','q_Streetlight_Double','q_Streetlight_Single','q_TV_1','q_TrafficLight','q_Trashcan_Green','q_Trashcan_Large'];
 const Q_FILES=['PalmTree_1','PalmTree_2','PalmTree_3','PalmTree_4','Cactus_1','Cactus_2','Cactus_3','CactusFlowers_2','Rock_1','Rock_2','Rock_3','TreeStump','WoodLog','Bush_1','Lilypad','CommonTree_Dead_1','Plant_1','Grass'];
 const PH_FILES=['Barrel_01','ammo_box','boulder_01','cannon_01','concrete_road_barrier','metal_jerrycan','namaqualand_boulder_02','namaqualand_boulder_05','old_military_crate','sand_rocks_small_01','wooden_crate_01','wooden_crate_02','wooden_military_crate',
- 'street_lamp_01','street_lamp_02','security_light','metal_trash_can','exterior_aircon_unit','fire_hydrant','utility_box_01','utility_box_02','water_manhole_cover','rollershutter_door','rollershutter_window_01','rollershutter_window_02','rollershutter_window_03','modular_fire_escape','barrel_stove','covered_car','old_tyre','concrete_road_barrier_02'];
+ 'street_lamp_01','street_lamp_02','security_light','metal_trash_can','exterior_aircon_unit','fire_hydrant','utility_box_01','utility_box_02','water_manhole_cover','rollershutter_door','rollershutter_window_01','rollershutter_window_02','rollershutter_window_03','modular_fire_escape','barrel_stove','covered_car','old_tyre','concrete_road_barrier_02','barrel_03','flood_lights','lifebuoy','lateral_sea_marker','ocean_buoy','plastic_crate_03','cardboard_box_01','propane_tank','small_lpg_tank','industrial_pastic_container','hand_truck','portable_generator','portable_welding_cart','tool_cart','old_military_compressor','wooden_barrels_01','wine_barrel_01','rusted_wheel_rim_01','rusted_wheel_rim_02','metal_jerrycan_green','wicker_basket_01','cheiridopsis_succulent','othonna_cerarioides','didelta_spinosa','dead_quiver_trunk','dead_tree_trunk_02','dry_branches_medium_01','grass_medium_01','namaqualand_boulders_01','island_tree_02'];
 const DIRS={};MODEL_FILES.forEach(n=>DIRS[n]='models');PH_FILES.forEach(n=>DIRS[n]='ph');CITY_FILES.forEach(n=>DIRS[n]='city');Q_FILES.forEach(n=>DIRS[n]='q');
 // models are fetched per arena: only what the selected arena needs is downloaded
 const MP={};
 function loadModel(n){if(MP[n])return MP[n];const d=DIRS[n];if(!d){console.error('unknown model',n);return MP[n]=Promise.resolve();}LD.n++;
- return MP[n]=fetch('assets/'+d+'/'+n+'.json'+VQ).then(r=>r.json()).then(j=>gl.parseAsync(toGLB(j),'')).then(g=>{const rm=[];g.scene.traverse(o=>{if(o.isLight)rm.push(o);});rm.forEach(o=>o.parent.remove(o));g.scene.traverse(o=>{if(!o.isSkinnedMesh)return;const w=o.geometry.attributes.skinWeight;if(!w)return;let fixed=0;for(let i=0;i<w.count;i++){const t=w.getX(i)+w.getY(i)+w.getZ(i)+w.getW(i);if(!(t>0)||!isFinite(t)){w.setXYZW(i,1,0,0,0);fixed++;}}if(fixed){w.needsUpdate=true;o.boundingBox=null;o.boundingSphere=null;}});if(d=='ph')g.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(m.transparent&&/chainlink_fence_wire/.test(m.name)){m.alphaMap=m.map;m.alphaTest=.42;m.transparent=false;m.side=THREE.DoubleSide;m.needsUpdate=true;}});
+ return MP[n]=fetch('assets/'+d+'/'+n+'.json'+VQ).then(r=>r.json()).then(j=>gl.parseAsync(toGLB(j),'')).then(g=>{const rm=[];g.scene.traverse(o=>{if(o.isLight)rm.push(o);});rm.forEach(o=>o.parent.remove(o));g.scene.traverse(o=>{if(!o.isSkinnedMesh)return;const w=o.geometry.attributes.skinWeight;if(!w)return;let fixed=0;for(let i=0;i<w.count;i++){const t=w.getX(i)+w.getY(i)+w.getZ(i)+w.getW(i);if(!(t>0)||!isFinite(t)){w.setXYZW(i,1,0,0,0);fixed++;}}if(fixed){w.needsUpdate=true;o.boundingBox=null;o.boundingSphere=null;}});if(d=='ph')g.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(m.alphaTest>0){m.alphaTest=.28;m.side=THREE.DoubleSide;m.needsUpdate=true;}});
  MODELS[n]=g;prog();}).catch(err=>{console.error('model',n,err);prog();});}
 const SPAWNS_FROM={splitter:['bomber'],summoner:['bomber'],queen:['bomber'],trex:['raptor'],mech:['drone']};
 function levelModels(i){const D=LEVELS[i];const set=new Set(D.props);set.add('ammo_box');
@@ -597,9 +597,17 @@ const ready=Promise.all([
 ]).then(()=>{CORE_READY=true;$('buildv').textContent=BUILD;return loadLevel(startLevel());});
 
 const USED=new Set(),MISSING=new Set();
+// keep only the triangles whose centre lies in [lo,hi] along one axis: picks one item out of a file that holds several side by side
+const CLIPS={};
+function clipProp(name,o,clip){const C=Array.isArray(clip[0])?clip:[clip];const bb=new THREE.Box3(),v=new THREE.Vector3(),c3=new THREE.Vector3();let mi=0;
+ o.traverse(m=>{if(!m.isMesh)return;const key=name+'|'+JSON.stringify(C)+'|'+(mi++);let c=CLIPS[key];
+  if(!c){const g=m.geometry,p=g.attributes.position,ix=g.index,keep=[],w=new THREE.Box3();for(let i=0;i<ix.count;i+=3){c3.set(0,0,0);for(let k=0;k<3;k++){v.fromBufferAttribute(p,ix.getX(i+k)).applyMatrix4(m.matrixWorld);c3.add(v);}c3.multiplyScalar(1/3);if(C.every(([ax,lo,hi])=>c3[ax]>=lo&&c3[ax]<=hi)){for(let k=0;k<3;k++){const j=ix.getX(i+k);keep.push(j);v.fromBufferAttribute(p,j).applyMatrix4(m.matrixWorld);w.expandByPoint(v);}}}
+   const ng=g.clone();ng.setIndex(keep);ng.computeBoundingSphere();ng.userData.shared=true;c=CLIPS[key]={g:ng,bb:w};}
+  m.geometry=c.g;if(!c.bb.isEmpty())bb.union(c.bb);});
+ return bb;}
 function placeProp(name,x,z,height,opts={}){const src=MODELS[name];USED.add(name);if(!src){MISSING.add(name);return;}const o=src.scene.clone(true);
  let bb=new THREE.Box3().setFromObject(src.scene);
- if(opts.only||opts.back){const drop=[];if(opts.only)o.traverse(m=>{if(m.isMesh&&!opts.only.test(m.name))drop.push(m);});drop.forEach(m=>m.parent.remove(m));o.updateMatrixWorld(true);bb=new THREE.Box3().setFromObject(o);const c=bb.getCenter(new THREE.Vector3());const g=new THREE.Group();o.position.set(-c.x,0,opts.back?-bb.min.z:-c.z);g.add(o);g.updateMatrixWorld(true);bb=new THREE.Box3().setFromObject(g);const r=placeGroup(g,bb,x,z,height,opts);r.userData.prop=name;return r;}
+ if(opts.only||opts.back||opts.clip){const drop=[];if(opts.only)o.traverse(m=>{if(m.isMesh&&!opts.only.test(m.name))drop.push(m);});drop.forEach(m=>m.parent.remove(m));o.updateMatrixWorld(true);bb=opts.clip?clipProp(name,o,opts.clip):new THREE.Box3().setFromObject(o);const c=bb.getCenter(new THREE.Vector3());const g=new THREE.Group();o.position.set(-c.x,0,opts.back?-bb.min.z:-c.z);g.add(o);g.updateMatrixWorld(true);bb=new THREE.Box3().setFromObject(g);const r=placeGroup(g,bb,x,z,height,opts);r.userData.prop=name;return r;}
  const r=placeGroup(o,bb,x,z,height,opts);r.userData.prop=name;return r;}
 function placeGroup(o,bb,x,z,height,opts){const sz=bb.getSize(new THREE.Vector3());const k=opts.scale??height/sz.y;height=sz.y*k;o.scale.setScalar(k);o.position.set(x,-bb.min.y*k+(opts.y||0),z);
  const rot=opts.rot??(Math.floor(rand(0,4))*Math.PI/2);o.rotation.y=rot;
@@ -634,7 +642,7 @@ function hitBarrel(b,dmg){if(!b.alive)return;b.hp-=dmg;if(b.hp<=0){b.alive=false
 const BIG=['boulder_01','namaqualand_boulder_02','namaqualand_boulder_05'];
 const CRATES=['wooden_crate_01','wooden_crate_02','wooden_military_crate','old_military_crate'];
 function horizon(r0,r1,n,h0,h1){for(let i=0;i<n;i++){const a=i/n*Math.PI*2+rand(-.12,.12),d=rand(r0,r1);placeProp(BIG[i%3],Math.cos(a)*d,Math.sin(a)*d,rand(h0,h1),{shadow:false,rot:rand(0,6.28),y:-2});}}
-function barrel(x,z){const o=placeProp('Barrel_01',x,z,1.15,{rot:rand(0,6.28),col:.62});if(o)barrels.push({o,x,z,hp:20,alive:true});}
+function barrel(x,z,n='Barrel_01',h=1.15,c=.62){const o=placeProp(n,x,z,h,{rot:rand(0,6.28),col:c,scale:h?undefined:1.15});if(o)barrels.push({o,x,z,hp:20,alive:true});}
 function footprint(name,height,rot){const bb=new THREE.Box3().setFromObject(MODELS[name].scene);const sz=bb.getSize(new THREE.Vector3());const k=height/sz.y;const q=Math.abs(Math.sin(rot))>.5;return {w:(q?sz.z:sz.x)*k,d:(q?sz.x:sz.z)*k};}
 function crateStack(x,z,i,tall){const r0=0,r1=(i%2)*Math.PI/2;const a=footprint(CRATES[i%4],1.25,r0),b=footprint(CRATES[(i+1)%4],1.1,r1);const s=i%2?1:-1;
  placeProp(CRATES[i%4],x,z,1.25,{col:'box',rot:r0});placeProp(CRATES[(i+1)%4],x+s*(a.w/2+b.w/2+.12),z+rand(-.2,.2),1.1,{col:'box',rot:r1});
@@ -643,6 +651,14 @@ function clutter(n,fx,fz){for(let i=0;i<n;i++){let x,z,k=0;do{x=fx();z=fz();k++;
 function arch(x,z,span,h,vert){const w=vert?4.5:span+4,d=vert?span+4:4.5;addPillar(vert?x:x-span/2,vert?z-span/2:z,2,h);addPillar(vert?x:x+span/2,vert?z+span/2:z,2,h);
  const lint=new THREE.Mesh(boxUV(new THREE.BoxGeometry(w,2.4,d),w,2.4,d,3),blockMat);lint.position.set(x,h+2.2,z);lint.castShadow=lint.receiveShadow=true;L(lint);}
 
+// ---- caravan wreckage (Poly Haven, CC0): broken barrels, casks, rims, cans and baskets around a camp
+function caravanJunk(x,z,a,big){const p=(d,t)=>[x+Math.cos(a+t)*d,z+Math.sin(a+t)*d];
+ if(big){const[bx,bz]=p(4.2,-.9);placeProp('wooden_barrels_01',bx,bz,0,{scale:1,rot:a+rand(-.4,.4)});}
+ for(let k=0;k<2;k++){const[wx,wz]=p(3.2+k*1.1,.9+k*.5);placeProp('wine_barrel_01',wx,wz,0,{scale:1.05,rot:rand(0,6),col:.42});}
+ {const[wx,wz]=p(3.6,1.6);const o=placeProp('wine_barrel_01',wx,wz,0,{scale:1.05,rot:a+1.57,shadow:true});if(o){o.rotation.z=Math.PI/2;o.position.y=.39;}}
+ for(let k=0;k<2;k++){const[rx,rz]=p(rand(2.5,5),rand(-2.5,2.5));const o=placeProp(k?'rusted_wheel_rim_02':'rusted_wheel_rim_01',rx,rz,0,{scale:1.6,rot:rand(0,6),shadow:false});if(o&&Math.random()<.7){o.rotation.x=Math.PI/2;o.position.y=.1;}}
+ {const[jx,jz]=p(2.4,-2);placeProp('metal_jerrycan_green',jx,jz,0,{scale:.85,rot:rand(0,6)});}
+ {const[cx,cz]=p(2.8,2.6);const o=placeProp('wicker_basket_01',cx,cz,0,{scale:1.8,rot:rand(0,6),shadow:false});if(o&&Math.random()<.5){o.rotation.z=2.6;o.position.y=.2;}}}
 function buildLevel1(){
 // perimeter walls with four gates
 const W=98;
@@ -687,7 +703,7 @@ function buildLevel2(){ // the Caravan Graveyard: a wide open plain, no walls, e
   placeProp('cannon_01',x+Math.cos(a-1.2)*5,z+Math.sin(a-1.2)*5,1.6,{rot:a+Math.PI,col:1.6});
   placeProp('concrete_road_barrier',x+Math.cos(a)*-7,z+Math.sin(a)*-7,1.15,{rot:-a,col:'box'});
   for(let k=0;k<3;k++)barrel(x+Math.cos(a+2.4+k*.45)*5.5,z+Math.sin(a+2.4+k*.45)*5.5);
-  placeProp('metal_jerrycan',x+rand(-2,2),z+rand(-2,2),.55,{rot:rand(0,6)});}
+  placeProp('metal_jerrycan',x+rand(-2,2),z+rand(-2,2),.55,{rot:rand(0,6)});caravanJunk(x,z,a+Math.PI,c%2==0);}
  // lone boulders: kept small so their footprint stays reasonable
  for(let k=0;k<14;k++){let x,z,t=0;do{const a=rand(0,6.28),d=rand(32,108);x=Math.cos(a)*d;z=Math.sin(a)*d;t++;}while(t<30&&colliders.some(c=>Math.hypot((c.x??(c.box[0]+c.box[1])/2)-x,(c.z??(c.box[2]+c.box[3])/2)-z)<10));
   placeProp(BIG[k%3],x,z,rand(1.8,2.6),{rot:rand(0,6.28),col:1.9});}
@@ -712,7 +728,14 @@ function buildLevel3(){ // a walled supply depot packed with crates and fuel
  // fuel dumps: chain reactions
  [[-12,-12],[12,12],[-12,12],[12,-12]].forEach(([x,z])=>{barrel(x,z);barrel(x+1.3,z+.4);barrel(x+.4,z+1.3);});
  [[-48,-48],[48,48],[-48,48],[48,-48],[-30,-46],[30,46]].forEach(([x,z])=>{barrel(x,z);barrel(x+1.2,z);});
- for(let k=0;k<8;k++)placeProp('metal_jerrycan',rand(-50,50),rand(-50,50),.55,{rot:rand(0,6)});
+ for(let k=0;k<8;k++)placeProp(k%2?'metal_jerrycan':'metal_jerrycan_green',rand(-50,50),rand(-50,50),k%2?.55:0,{rot:rand(0,6),scale:k%2?undefined:.85});
+ // gas bottles by the fuel dumps: they go up too
+ [[-12,-12],[12,12],[-12,12],[12,-12]].forEach(([x,z],i)=>{barrel(x-1.3,z-.6,i%2?'propane_tank':'small_lpg_tank',0,.3);barrel(x-.9,z-1.2,'small_lpg_tank',0,.3);});
+ // a work corner at the bunker: generator, compressor, carts
+ placeProp('portable_generator',7.4,-2.5,0,{scale:1.15,rot:Math.PI/2,col:'box'});placeProp('old_military_compressor',7.6,2.2,0,{scale:1.1,rot:Math.PI/2,col:'box',only:/./});
+ placeProp('tool_cart',-7.6,1.5,0,{scale:1,rot:Math.PI/2,col:'box'});placeProp('hand_truck',-7.3,-2.4,0,{scale:1,rot:-1.2});
+ for(const[x,z]of[[-30,-10],[30,10],[-10,30],[10,-30]]){placeProp('industrial_pastic_container',x,z,0,{scale:1.5,rot:rand(0,6),col:'box'});for(let c=0;c<2;c++)placeProp('plastic_crate_03',x+1.1,z+.2,0,{scale:1.25,rot:.2,y:c*.34,col:c?0:'box'});}
+ for(let k=0;k<6;k++){const a=k/6*6.28+.5,d=rand(44,52);placeProp('barrel_03',Math.cos(a)*d,Math.sin(a)*d,0,{scale:1.05,rot:rand(0,6),col:.36});}
  horizon(110,190,18,16,40);
  clutter(16,()=>rand(-54,54),()=>rand(-54,54));}
 
@@ -725,8 +748,9 @@ function buildLevel4(){ // the Lost Oasis: a pond, palms and ruins; jump pads fl
  const shore=new THREE.Mesh(new THREE.RingGeometry(14.6,17.5,64),new THREE.MeshStandardMaterial({color:0x6b5a3e,roughness:1}));shore.rotation.x=-Math.PI/2;shore.position.y=.06;shore.receiveShadow=true;L(shore);
  POND={x:0,z:0,r:14.5};
  for(let k=0;k<9;k++){const a=rand(0,6.28),d=rand(3,12);placeProp('Lilypad',Math.cos(a)*d,Math.sin(a)*d,.12,{rot:rand(0,6),shadow:false,y:.02});}
- for(let k=0;k<26;k++){const a=k/26*Math.PI*2+rand(-.08,.08),d=rand(15.2,16.8);placeProp(['Rock_1','Rock_2','Rock_3'][k%3],Math.cos(a)*d,Math.sin(a)*d,rand(.7,1.5),{rot:rand(0,6)});}
- for(let k=0;k<10;k++){const a=k/10*Math.PI*2+rand(-.2,.2),d=rand(19,24);placeProp('PalmTree_'+(1+k%4),Math.cos(a)*d,Math.sin(a)*d,rand(8,11),{rot:rand(0,6),col:.6});}
+ const ROCK1=[['x',-.2,.36]],ROCK2=[['x',.36,.95]];
+ for(let k=0;k<22;k++){const a=k/22*Math.PI*2+rand(-.08,.08),d=rand(15.2,16.8);placeProp('namaqualand_boulders_01',Math.cos(a)*d,Math.sin(a)*d,rand(.5,1.1),{rot:rand(0,6),clip:k%2?ROCK1:ROCK2,y:-.08});}
+ for(let k=0;k<7;k++){const a=k/7*Math.PI*2+rand(-.25,.25),d=rand(19.5,24);placeProp('island_tree_02',Math.cos(a)*d,Math.sin(a)*d,rand(6.5,8.5),{rot:rand(0,6),col:.55});}
  // jump pads across the water
  for(let k=0;k<4;k++){const a=k/4*Math.PI*2+Math.PI/4;const x=Math.cos(a)*30,z=Math.sin(a)*30;jumpPad(x,z,-Math.cos(a),-Math.sin(a));}
  // ruined temple ring
@@ -735,12 +759,15 @@ function buildLevel4(){ // the Lost Oasis: a pond, palms and ruins; jump pads fl
  // scrub: cacti, dead trees, logs
  const free=(x,z,m)=>!colliders.some(c=>c.r?Math.hypot(c.x-x,c.z-z)<c.r+m:(x>c.box[0]-m&&x<c.box[1]+m&&z>c.box[2]-m&&z<c.box[3]+m));
  const scat=(n,r0,r1,fn)=>{for(let k=0;k<n;k++){let x,z,t=0;do{const a=rand(0,6.28),d=rand(r0,r1);x=Math.cos(a)*d;z=Math.sin(a)*d;t++;}while(t<25&&!free(x,z,4));fn(x,z);}};
- scat(18,26,98,(x,z)=>placeProp(['Cactus_1','Cactus_2','Cactus_3','CactusFlowers_2'][Math.floor(rand(0,4))],x,z,rand(1.6,3.2),{rot:rand(0,6),col:.5}));
- scat(6,55,96,(x,z)=>placeProp('CommonTree_Dead_1',x,z,rand(4,6),{rot:rand(0,6),col:.5}));
- scat(5,30,90,(x,z)=>placeProp('WoodLog',x,z,.7,{rot:rand(0,6)}));
- scat(5,30,90,(x,z)=>placeProp('TreeStump',x,z,rand(.8,1.2),{rot:rand(0,6),col:.7}));
- scat(10,18,40,(x,z)=>placeProp(['Bush_1','Plant_1'][Math.floor(rand(0,2))],x,z,rand(.8,1.4),{rot:rand(0,6),shadow:false}));
- scat(30,18,95,(x,z)=>placeProp('Grass',x,z,rand(.4,.7),{rot:rand(0,6),shadow:false}));
+ // scrub: real Namaqualand plants, dead quiver trees, fallen logs, dry branches (Poly Haven)
+ scat(12,26,98,(x,z)=>placeProp('othonna_cerarioides',x,z,rand(1.4,2.2),{rot:rand(0,6),col:.5,clip:[['x',.6,2.2]]}));
+ scat(8,26,98,(x,z)=>placeProp('didelta_spinosa',x,z,rand(1.3,1.9),{rot:rand(0,6),col:.6,clip:[['z',-2.8,-.8]]}));
+ scat(14,18,90,(x,z)=>placeProp('cheiridopsis_succulent',x,z,0,{scale:rand(1.3,1.8),rot:rand(0,6),shadow:false,only:Math.random()<.5?/_a_/:/_d_/}));
+ scat(6,55,96,(x,z)=>{placeProp('dead_quiver_trunk',x,z,rand(3.2,4.6),{rot:rand(0,6),col:.4});placeProp('dry_branches_medium_01',x+1.2,z+.6,0,{scale:1.4,rot:rand(0,6),shadow:false});});
+ scat(5,30,90,(x,z)=>placeProp('dead_tree_trunk_02',x,z,0,{scale:rand(.8,1.05),rot:rand(0,6)}));
+ scat(5,30,90,(x,z)=>placeProp('dry_branches_medium_01',x,z,0,{scale:rand(1.4,1.9),rot:rand(0,6),shadow:false}));
+ scat(10,18,40,(x,z)=>placeProp('didelta_spinosa',x,z,rand(.8,1.3),{rot:rand(0,6),shadow:false,clip:[['z',-2.8,-.8]]}));
+ scat(14,18,95,(x,z)=>placeProp('grass_medium_01',x,z,0,{scale:rand(1.2,1.7),rot:rand(0,6),shadow:false,clip:[['x',-2.6,-1.1]]}));
  scat(5,40,90,(x,z)=>placeProp(BIG[Math.floor(rand(0,3))],x,z,rand(2,3),{rot:rand(0,6),col:1.8}));
  for(let k=0;k<6;k++){const a=k/6*Math.PI*2+.4,d=rand(36,44);barrel(Math.cos(a)*d,Math.sin(a)*d);}
  clutter(14,()=>rand(-95,95),()=>rand(-95,95));}
@@ -867,7 +894,7 @@ function buildLevel6(){ // Pier 9: a container terminal at night. No waves - cut
  const lm=CONT.logos.map(t=>new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.7,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));let li=0;
  for(const st of stacks){for(let k=0;k<st.n;k++)put(st.x,CH/2+k*CH,st.z);colliders.push({box:[st.x-CL/2,st.x+CL/2,st.z-CW/2,st.z+CW/2],h:+(st.n*CH).toFixed(2)});
   if(R()<.3){const m=new THREE.Mesh(new THREE.PlaneGeometry(4.6,1.15),lm[li++%lm.length]);const fz=((st.z+34)%12+12)%12<6?1:-1;m.position.set(st.x+(R()-.5)*3,CH*.55+Math.floor(R()*st.n)*CH,st.z+fz*(CW/2+.03));if(fz<0)m.rotation.y=Math.PI;L(m);}
-  if(st.n==1&&R()<.55)placeProp('wooden_military_crate',st.x+st.side*(CL/2+1.05),st.z,1.3,{rot:0,col:'box'});}
+  if(st.n==1&&R()<.62)pierLane(st.x+st.side*(CL/2+1.05),st.z,R);}
  for(const d of deck)put(d[0],d[1],d[2]);im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;L(im);
  // ---- the ship on the berth, cranes over it
  const hullM=new THREE.MeshStandardMaterial({color:0x1b1e24,roughness:.55,metalness:.4}),steel=new THREE.MeshStandardMaterial({color:0x8a6a16,roughness:.6,metalness:.5}),wallM=new THREE.MeshStandardMaterial({color:0x3b3e44,roughness:.88}),dark=new THREE.MeshStandardMaterial({color:0x14161a,roughness:.7,metalness:.3});
@@ -908,7 +935,36 @@ function buildLevel6(){ // Pier 9: a container terminal at night. No waves - cut
  {const g=new THREE.Group();const h=new THREE.Mesh(new THREE.BoxGeometry(8.5,1.1,2.9),new THREE.MeshStandardMaterial({color:0x59616a,roughness:.5,metalness:.2,emissive:0x10161c}));h.position.y=.6;g.add(h);const bow=new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.45,1.1,3),h.material);bow.rotation.y=Math.PI/2;bow.position.set(4.9,.6,0);bow.scale.z=1;g.add(bow);
   const con=new THREE.Mesh(new THREE.BoxGeometry(1.3,1.5,1.5),dark);con.position.set(-.6,1.8,0);g.add(con);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xcfe8ff,transparent:true,depthWrite:false}));sp.scale.setScalar(5);sp.position.set(-.6,3,0);g.add(sp);for(const[c,z]of[[0x30ff60,1.4],[0xff3030,-1.4]]){const n=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,depthWrite:false}));n.scale.setScalar(1.6);n.position.set(3.6,1.4,z);g.add(n);}g.position.set(-50,0,-150);g.visible=false;L(g);MIS.boat=g;
   MIS.zone={x:-50,z:-50.5,name:'BOAT'};const ring=new THREE.Mesh(new THREE.RingGeometry(4,4.6,40),new THREE.MeshBasicMaterial({color:0x5fe0ff,transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(-50,.05,-50.5);ring.visible=false;L(ring);MIS.ring=ring;}
+ pierDress(R,RL);
  flowBuild();}
+// ---- Pier 9 dressing (Poly Haven, CC0): lane clutter, a work site at each relay, fenders and lifebuoys on the quay, buoys out in the dark water
+const BOBS=[];
+function pierLane(x,z,R){const u=R(),r=R()<.5?0:Math.PI;
+ if(u<.28)placeProp('wooden_military_crate',x,z,1.3,{rot:0,col:'box'});
+ else if(u<.46){for(let c=0;c<3;c++)placeProp('plastic_crate_03',x,z-.15,0,{scale:1.25,rot:Math.PI/2+(R()-.5)*.08,y:c*.34,shadow:c==2});placeProp('plastic_crate_03',x+.05,z+.42,0,{scale:1.25,rot:Math.PI/2+.3});colliders.push({box:[x-.25,x+.25,z-.5,z+.65],h:1.02});}
+ else if(u<.64){const o=[[0,0,0],[.05,.48,0],[.02,.2,.42],[-.05,-.5,0]];o.forEach(([dx,dz,y],i)=>placeProp('cardboard_box_01',x+dx,z+dz,0,{scale:1.35,rot:Math.PI/2+(R()-.5)*.5,y,shadow:i<3}));colliders.push({box:[x-.32,x+.32,z-.85,z+.85],h:.9});}
+ else if(u<.82){placeProp('barrel_03',x,z-.38,0,{scale:1,rot:R()*6,col:.34});placeProp('barrel_03',x+(R()-.5)*.2,z+.36,0,{scale:1,rot:R()*6,col:.34});}
+ else {placeProp('hand_truck',x,z,0,{scale:1,rot:r+Math.PI/2});placeProp('industrial_pastic_container',x,z+.9,0,{scale:1.4,rot:0,col:'box'});}}
+function floodTripod(x,z,face,real){const t=placeProp('flood_lights',x,z,0,{scale:1.3,rot:face,clip:[['x',-1.45,-.55],['z',-.45,.6]]});if(!t)return;
+ const gx=x-Math.sin(face)*.3,gz=z-Math.cos(face)*.3;const g=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xfff2d8,transparent:true,opacity:.9,depthWrite:false}));g.scale.setScalar(2.2);g.position.set(gx,1.75,gz);L(g);
+ if(real){const pl=new THREE.PointLight(0xfff0d0,1.6,16,1.6);pl.position.set(gx,1.8,gz);L(pl);}colliders.push({x,z,r:.45});}
+function pierDress(R,RL){
+ RL.forEach((r,i)=>{
+  placeProp('portable_generator',r.x-2.4,r.z-2.7,0,{scale:1.1,rot:.3,col:'box'});
+  floodTripod(r.x+2.8,r.z-3.6,Math.atan2(r.x+2.8-r.x,r.z-3.6-r.z)+Math.PI,i!=1);
+  placeProp(i==1?'tool_cart':'portable_welding_cart',r.x+1.6,r.z+5.4,0,{scale:1,rot:Math.PI,col:'box'});
+  placeProp('hand_truck',r.x-6.3,r.z+1.4,0,{scale:1,rot:2.1});
+  for(const[dx,dz]of[[-1.7,-4.6],[-1.1,-5.1]])barrel(r.x+dx,r.z+dz,'small_lpg_tank',0,.3);
+  placeProp('cardboard_box_01',r.x-6.4,r.z-1.4,0,{scale:1.35,rot:.2,col:'box'});placeProp('cardboard_box_01',r.x-6.3,r.z-1.35,0,{scale:1.3,rot:-.3,y:.47});});
+ // lifebuoys on posts between the bollards
+ const dark=new THREE.MeshStandardMaterial({color:0x1d2126,roughness:.6,metalness:.4});
+ for(let x=-71.5;x<=72;x+=13){
+  if(Math.round((x+71.5)/13)%2==1&&Math.abs(x+50)>6){const p=new THREE.Mesh(new THREE.BoxGeometry(.1,1.25,.1),dark);p.position.set(x,.62,-53.3);p.castShadow=true;L(p);placeProp('lifebuoy',x,-53.22,0,{scale:1,rot:0,y:.36});colliders.push({x,z:-53.3,r:.25});}}
+ // buoys rocking in the harbour, lamps blinking
+ [['lateral_sea_marker',-44,-72,.85,0xff3a22],['ocean_buoy',-74,-86,1.2,0xffe080],['ocean_buoy',-26,-104,1.2,0x40ff60],['lateral_sea_marker',-88,-118,.85,0xff3a22]].forEach(([n,x,z,k,c],i)=>{
+  const o=placeProp(n,x,z,0,{scale:k,rot:R()*6,shadow:false});if(!o)return;const top=n=='ocean_buoy'?1.85*k:5.56*k;o.position.y-=(n=='ocean_buoy'?.8:1.22)*k+.35;
+  const g=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,depthWrite:false,fog:false}));g.scale.setScalar(2.4);g.position.set(x,o.position.y+top+.25,z);L(g);
+  BOBS.push({o,g,y:o.position.y,gy:g.position.y,t:R()*9,ph:i*1.3});});}
 // ---- Arena VII: Dead Man's Pass - a canyon you fight your way down, ward by ward
 const PASS={on:false,Z:[95,35,-30,-95,-192],wards:[],caves:[[-1,122],[1,110],[-1,62],[1,56],[-1,24],[1,-22],[-1,-64],[1,-70]]};
 function cliffX(z,y){return 27+Math.sin(z*.045)*2.6+Math.sin(z*.13+1.7)*1.5+Math.sin(z*.31+.4)*.7+Math.floor(y/7)*1.7+y*.13+Math.sin(z*.6+y*.9)*.45;}
@@ -930,7 +986,8 @@ function buildLevel7(){BOUNDS={x0:-25,x1:25,z0:PASS.Z[0]+1.5,z1:158};const Z=PAS
  prock(-12,130,3.2,3);prock(14,114,4,4.2);prock(-5,104,2.4,2.2);prock(19,140,3,2.6);
  // zone 1: a wrecked caravan
  [[-9,74,0],[-6.5,73,.4],[-8,71.4,1.2],[7,62,.2],[9.4,61,1.1],[8,58.8,2],[-15,50,.5],[2,48,1.5]].forEach(([x,z,r],i)=>placeProp(['wooden_crate_01','wooden_crate_02','old_military_crate','wooden_military_crate'][i%4],x,z,1.4+(i%3)*.25,{rot:r,col:'box'}));
- barrel(-5,70);barrel(10.5,64);barrel(-13,52);barrel(4,46);prock(16,80,3.4,3.2);prock(-18,60,3,3.6);prock(13,42,2.6,2.4);
+ barrel(-5,70);barrel(10.5,64);barrel(-13,52);barrel(4,46);caravanJunk(-8,72,-.3,true);caravanJunk(8,60,2.6,true);caravanJunk(-14,49,.8,false);
+ caravanJunk(-15,128,0,false);caravanJunk(13,-104,2.4,false);prock(16,80,3.4,3.2);prock(-18,60,3,3.6);prock(13,42,2.6,2.4);
  // zone 2: the narrows
  prock(-21,2,12.5,15);prock(21,-2,12.5,14);prock(-3,22,2.2,2);prock(6,-20,2.6,2.4);
  // zone 3: a ruined shrine with ledges for shooters
@@ -1022,17 +1079,17 @@ const LEVELS=[
   rush:{4:{sec:55,rate:.3,types:['ghoul','ghoul','bomber','spider']}},tag:['THEY HEARD YOU','SPREAD OUT','THE DEAD RISE','SHIELD WALL','HORDE RUSH','DON\'T STOP MOVING','THE BROOD QUEEN'],
   waves:[[['bomber',14,.8]],[['grunt',6,1.5],['bomber',14,.7]],[['ghoul',14,.7],['bomber',16,.6],['splitter',3,3.5]],[['shield',4,2.5],['grunt',6,1.5],['bomber',12,1]],[['ghoul',20,.4],['spider',14,.5]],
    [['bomber',36,.32],['grunt',6,1.8],['splitter',3,4],['shield',2,5],['spider',16,.6]],[['queen',1,1],['bomber',18,1.3],['spider',14,1.2],['grunt',3,7]]]},
- {name:'CARAVAN GRAVEYARD',music:'caravan',desc:'An open plain with no walls. They come from every direction, from the sky, inside the sandstorms, and sometimes as a stampede.',build:buildLevel2,props:['Barrel_01','boulder_01','cannon_01','concrete_road_barrier','metal_jerrycan','namaqualand_boulder_02','namaqualand_boulder_05','old_military_crate','sand_rocks_small_01','wooden_crate_01','wooden_crate_02','wooden_military_crate'],ground:'sand',start:[0,32,0],
+ {name:'CARAVAN GRAVEYARD',music:'caravan',desc:'An open plain with no walls. They come from every direction, from the sky, inside the sandstorms, and sometimes as a stampede.',build:buildLevel2,props:['Barrel_01','boulder_01','cannon_01','concrete_road_barrier','metal_jerrycan','namaqualand_boulder_02','namaqualand_boulder_05','old_military_crate','sand_rocks_small_01','wooden_crate_01','wooden_crate_02','wooden_military_crate','wooden_barrels_01','wine_barrel_01','rusted_wheel_rim_01','rusted_wheel_rim_02','metal_jerrycan_green','wicker_basket_01'],ground:'sand',start:[0,32,0],
   light:{sun:0xffc690,int:2.15,exp:.97,fog:[0xd6b38a,140,620]},storm:[2,5],events:['bounty','frenzy','meteors','stampede'],
   rush:{4:{sec:50,rate:.55,types:['mite','mite','xeno','ghoul','ghoul']}},tag:['OPEN GROUND','WINGS OVERHEAD','LASERS IN THE STORM','THEY CAME FROM THE SKY','THE SWARM','SANDSTORM','THE STORM CALLER'],
   waves:[[['bomber',20,.6]],[['grunt',8,1.3],['flyer',6,2]],[['bomber',30,.4],['sniper',3,4]],[['brute',2,6],['summoner',2,4],['xeno',5,2]],[['mite',14,.45],['stalker',4,2.5],['xeno',4,3]],
    [['flyer',8,1.2],['bomber',30,.38],['sniper',3,5],['shield',3,4],['spider',16,.7]],[['stormimp',1,1],['flyer',5,3.5],['bomber',18,1.1],['wasp',12,1.5]]]},
- {name:'THE SUPPLY DEPOT',music:'depot',desc:'Close quarters among crates and fuel drums. One shot can clear a lane, or end you.',build:buildLevel3,props:['Barrel_01','boulder_01','concrete_road_barrier','metal_jerrycan','namaqualand_boulder_02','namaqualand_boulder_05','old_military_crate','sand_rocks_small_01','wooden_crate_01','wooden_crate_02','wooden_military_crate'],ground:'sand',start:[0,-14,0],
+ {name:'THE SUPPLY DEPOT',music:'depot',desc:'Close quarters among crates and fuel drums. One shot can clear a lane, or end you.',build:buildLevel3,props:['Barrel_01','boulder_01','concrete_road_barrier','metal_jerrycan','namaqualand_boulder_02','namaqualand_boulder_05','old_military_crate','sand_rocks_small_01','wooden_crate_01','wooden_crate_02','wooden_military_crate','metal_jerrycan_green','propane_tank','small_lpg_tank','portable_generator','old_military_compressor','tool_cart','hand_truck','industrial_pastic_container','plastic_crate_03','barrel_03'],ground:'sand',start:[0,-14,0],
   light:{sun:0xfff6e6,int:2.7,exp:1.0,fog:[0xdcc6a6,120,520]},
   tag:['LOCK AND LOAD','THE DEAD WALK','LIGHT THE FUEL','THE BIG ONES','GRAVEYARD SHIFT','HOLD THE DEPOT','THE WARLORD'],
   waves:[[['grunt',6,1.5],['bomber',12,.9]],[['ghoul',14,.6],['lich',2,4],['flyer',6,1.6]],[['bomber',30,.38],['splitter',3,3.5],['shield',2,5],['summoner',1,1]],[['brute',2,7],['shield',3,3.5],['trike',1,1],['flyer',4,2.5]],[['ghoul',24,.35],['revenant',5,2.5],['lich',3,4]],
    [['grunt',10,1.1],['bomber',24,.4],['sniper',3,4],['summoner',2,5],['spider',14,.7]],[['boss',1,1],['brute',1,12],['bomber',22,.65],['flyer',5,3],['raptor',6,3]]]},
- {name:'THE LOST OASIS',music:'oasis',desc:'Something old still lives by the water. Raptors in packs, charging horns, a stampede, and the Tyrant. Ride the jump pads over the pond.',build:buildLevel4,props:['Barrel_01','Bush_1','CactusFlowers_2','Cactus_1','Cactus_2','Cactus_3','CommonTree_Dead_1','Grass','Lilypad','PalmTree_1','PalmTree_2','PalmTree_3','PalmTree_4','Plant_1','Rock_1','Rock_2','Rock_3','TreeStump','WoodLog','boulder_01','namaqualand_boulder_02','namaqualand_boulder_05','sand_rocks_small_01'],ground:'rocks',start:[0,40,0],
+ {name:'THE LOST OASIS',music:'oasis',desc:'Something old still lives by the water. Raptors in packs, charging horns, a stampede, and the Tyrant. Ride the jump pads over the pond.',build:buildLevel4,props:['Barrel_01','Lilypad','boulder_01','namaqualand_boulder_02','namaqualand_boulder_05','sand_rocks_small_01','namaqualand_boulders_01','island_tree_02','othonna_cerarioides','didelta_spinosa','cheiridopsis_succulent','dead_quiver_trunk','dry_branches_medium_01','dead_tree_trunk_02','grass_medium_01'],ground:'rocks',start:[0,40,0],
   light:{sun:0xfff0dc,int:2.2,exp:.92,fog:[0xd8c0a0,120,540]},events:['bounty','frenzy','meteors','stampede'],force:{3:'stampede'},
   rush:{4:{sec:50,rate:.45,types:['raptor','spider','spider']}},tag:['CLEVER GIRLS','THE SWARM','HORNS','STAMPEDE','THE PACK','EVERYTHING AT ONCE','THE TYRANT'],
   waves:[[['raptor',6,1.2],['spider',12,.6]],[['spider',14,.55],['wasp',8,.9,10],['grunt',2,3,16]],[['trike',2,6],['raptor',9,1],['bomber',16,.6]],[['spider',24,.4],['wasp',12,.8],['sniper',2,5]],
@@ -1042,10 +1099,10 @@ const LEVELS=[
   tag:['NIGHT SHIFT','DRONES','ROOFTOPS','GANG WAR','CRAWLERS','RIOT','THE ENFORCER'],
   waves:[[['grunt',6,1.5],['bomber',14,.8]],[['drone',6,1.3],['gunbot',3,3]],[['sniper',3,3.5],['spider',16,.6],['gunbot',3,3.5]],[['gunbot',6,1.8],['shield',2,5],['bomber',18,.65]],
    [['spider',26,.4],['splitter',3,4],['drone',5,2]],[['grunt',8,1.3],['gunbot',6,1.9],['drone',6,1.8],['bomber',22,.5],['brute',1,8]],[['mech',1,1],['drone',5,3.5],['gunbot',4,4]]]},
- {name:'PIER 9',music:'depot',mission:1,desc:'No waves here. Blow three signal relays in the container terminal - a stand, a race and a boss - then hold the quay until the boat comes in.',build:buildLevel6,props:['Barrel_01','concrete_road_barrier','wooden_military_crate'],ground:'asphalt',night:1,start:[0,52,0],
+ {name:'PIER 9',music:'depot',mission:1,desc:'No waves here. Blow three signal relays in the container terminal - a stand, a race and a boss - then hold the quay until the boat comes in.',build:buildLevel6,props:['Barrel_01','concrete_road_barrier','wooden_military_crate','barrel_03','flood_lights','lifebuoy','lateral_sea_marker','ocean_buoy','plastic_crate_03','cardboard_box_01','small_lpg_tank','industrial_pastic_container','hand_truck','portable_generator','portable_welding_cart','tool_cart'],ground:'asphalt',night:1,start:[0,52,0],
   light:{sun:0x9fb0d8,int:.36,exp:1,fog:[0x0a0e16,34,210],hemi:[0x7484ac,0x16110c,.3]},events:[],tag:[],
   waves:[[['grunt',1,1],['gunbot',1,1],['drone',1,1],['shield',1,1],['sniper',1,1],['bomber',1,1],['brute',1,1],['spider',1,1],['xeno',1,1],['mech',1,1],['boss',1,1]]]},
- {name:"DEAD MAN'S PASS",music:'oasis',push:1,desc:'A canyon with one way through. Clear each stretch to drop the ward, then move up. A stampede, a horde in the narrows, and the Tyrant waiting in the bowl at the end.',build:buildLevel7,props:['Barrel_01','old_military_crate','wooden_crate_01','wooden_crate_02','wooden_military_crate'],ground:'rocks',start:[0,150,0],
+ {name:"DEAD MAN'S PASS",music:'oasis',push:1,desc:'A canyon with one way through. Clear each stretch to drop the ward, then move up. A stampede, a horde in the narrows, and the Tyrant waiting in the bowl at the end.',build:buildLevel7,props:['Barrel_01','old_military_crate','wooden_crate_01','wooden_crate_02','wooden_military_crate','wooden_barrels_01','wine_barrel_01','rusted_wheel_rim_01','rusted_wheel_rim_02','metal_jerrycan_green','wicker_basket_01'],ground:'rocks',start:[0,150,0],
   light:{sun:0xffd2a0,int:2.5,exp:.98,fog:[0xd9a878,90,430]},events:[],force:{1:'stampede'},rush:{2:{sec:50,rate:.4,types:['raptor','spider','spider','bomber','ghoul','ghoul']}},tag:['THE MOUTH','THE WRECK','THE NARROWS','THE SHRINE','THE TYRANT'],
   waves:[[['raptor',14,1.1],['ghoul',12,1.2],['grunt',5,4,5],['bomber',8,2,10],['flyer',6,3,14]],
    [['xeno',10,2],['spider',20,.8],['grunt',6,4,6],['raptor',8,2.5,12],['stalker',8,2.5,6]],
@@ -1062,7 +1119,7 @@ function updateStorm(dt){const want=STORM.on?1:0;STORM.k+=(want-STORM.k)*Math.mi
 function startLevel(){try{return clamp(+(localStorage.getItem('sf_level')||0),0,LEVELS.length-1);}catch(e){return 0;}}
 function unlocked(){return LEVELS.length-1; /* prototype: every arena open for playtesting */}
 function buildLevel(i){LEVEL=i;const D=LEVELS[i];
- FIRES.length=0;for(const c of [...levelRoot.children]){levelRoot.remove(c);c.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.userData?.shared&&!o.isSkinnedMesh)o.geometry.dispose?.();});}
+ FIRES.length=0;BOBS.length=0;for(const c of [...levelRoot.children]){levelRoot.remove(c);c.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.userData?.shared&&!o.isSkinnedMesh)o.geometry.dispose?.();});}
  colliders.length=0;barrels.length=0;pads.length=0;POND=null;decals.forEach(d=>{d.userData.t=0;d.material.opacity=0;});scorches.forEach(c=>{c.userData.t=0;c.material.opacity=0;});
  BOUNDS={x0:-95,x1:95,z0:-95,z1:95};FLOW.on=false;PASS.on=!!D.push;MIS.on=false;MIS.relays=[];MIS.boat=null;$('prompt').hidden=true;D.build();MIS.on=!!D.mission;WAVES=D.waves;
  window.__ground.material=D.ground=='rocks'?groundMat2:D.ground=='asphalt'?asphaltMat:groundMat;
@@ -1679,7 +1736,8 @@ const FIRES=[];
 function fireBarrel(x,z,light){placeProp('barrel_stove',x,z,0,{scale:1.05,rot:rand(0,6),col:.38});
  const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff8a3a,transparent:true,opacity:.8,depthWrite:false}));gl.scale.setScalar(1.6);gl.position.set(x,1.15,z);L(gl);
  let pl=null;if(light){pl=new THREE.PointLight(0xff8a40,2,14,1.7);pl.position.set(x,1.6,z);L(pl);}FIRES.push({x,z,t:rand(0,9),pl,gl});}
-function updateFires(dt){for(const f of FIRES){f.t+=dt;const k=1+Math.sin(f.t*1.7)*.06+Math.sin(f.t*3.1)*.04;if(f.pl)f.pl.intensity=2*k;f.gl.material.opacity=.72*k;
+function updateFires(dt){for(const b of BOBS){b.t+=dt;const s=Math.sin(b.t*1.1+b.ph)*.13;b.o.position.y=b.y+s;b.o.rotation.z=Math.sin(b.t*.8+b.ph)*.05;b.o.rotation.x=Math.sin(b.t*.65+b.ph*2)*.04;b.g.position.y=b.gy+s;b.g.material.opacity=(b.t+b.ph)%3.2<.45?1:.06;}
+ for(const f of FIRES){f.t+=dt;const k=1+Math.sin(f.t*1.7)*.06+Math.sin(f.t*3.1)*.04;if(f.pl)f.pl.intensity=2*k;f.gl.material.opacity=.72*k;
  f.e=(f.e||0)-dt;if(f.e<=0){f.e=.16;smoke(new THREE.Vector3(f.x+rand(-.12,.12),1.05,f.z+rand(-.12,.12)),{size:.35,grow:.5,life:.45,color:0xffa040,alpha:.55,rise:1.6,vel:.2});
   if(Math.random()<.35)smoke(new THREE.Vector3(f.x,1.4,f.z),{size:.6,grow:1.6,life:1.8,color:0x2e2a28,alpha:.22,rise:1.4,vel:.3});}}}
 const shocks=[];const shockGeo=new THREE.RingGeometry(.9,1,72);let seenShock=false;
@@ -1955,7 +2013,7 @@ async function fxDemo(){await loadLevel(1);window.__noPause=true;begin();P.hp=1e
  let mode=0;const lab=document.createElement('div');lab.style.cssText='position:fixed;left:50%;top:90px;transform:translateX(-50%);background:#000c;color:#fff;font:bold 22px sans-serif;padding:6px 14px;z-index:99';document.body.appendChild(lab);
  const M=['EXPLOSIONS ONLY','FIREBALLS ONLY'];lab.textContent=M[0];window.__fxmode=()=>mode;
  const it=setInterval(()=>{if(n++>400){clearInterval(it);return;}P.hp=1e9;const d=[6,10,16,24][n%4];const x=P.pos.x+rand(-4,4),z=P.pos.z-d;
-  if(window.__fxmode()==0){for(const e of enemies)if(e.alive){e.alive=false;removeEnemyObj(e);}explode(new THREE.Vector3(x,1,z),n%2?7.5:5,0,n%2==0,null);}else if(enemies.filter(e=>e.alive).length<6){const e=spawnEnemy('grunt',0);e.g.position.set(x+rand(-6,6),0,z-8);e.entering=0;e.fire=.4;e.speed=0;}},700);}window.__game={propsAt(n){return levelRoot.children.filter(c=>c.userData.prop==n).map(c=>[+c.position.x.toFixed(1),+c.position.y.toFixed(1),+c.position.z.toFixed(1),+c.rotation.y.toFixed(2)]);},lightUp(){NIGHT.hemi=2.4;hemi.intensity=2.4;scene.fog.far=420;scene.fog.near=200;scene.add(new THREE.AmbientLight(0xffffff,2.2));renderer.toneMappingExposure=1.3;},propTris(){const out={};for(const c of levelRoot.children){const n=c.userData.prop||('_'+(c.type));let t=0;c.traverse(o=>{if(o.isMesh&&o.geometry){const g=o.geometry;t+=(g.index?g.index.count:g.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);}});out[n]=out[n]||[0,0];out[n][0]++;out[n][1]+=t;}return out;},async probe(ns){await Promise.all(ns.map(loadModel));const out={};for(const n of ns){const g=MODELS[n];if(!g){out[n]='MISSING';continue;}g.scene.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g.scene);const nodes=[];g.scene.traverse(o=>{if(o.isMesh)nodes.push(o.name);});out[n]={min:bb.min.toArray().map(v=>+v.toFixed(2)),max:bb.max.toArray().map(v=>+v.toFixed(2)),meshes:nodes.length,names:nodes.slice(0,24)};}return out;},get state(){return state},MIS,FLOW,PASS,get BOUNDS(){return BOUNDS},get waveState(){return waveState},nav(x,z){return FLOW.on?flowTo(P.pos,x,z):null;},P,enemies,WEAPONS,get wave(){return wave},get score(){return score},get kills(){return kills},get fps(){return fps},
+  if(window.__fxmode()==0){for(const e of enemies)if(e.alive){e.alive=false;removeEnemyObj(e);}explode(new THREE.Vector3(x,1,z),n%2?7.5:5,0,n%2==0,null);}else if(enemies.filter(e=>e.alive).length<6){const e=spawnEnemy('grunt',0);e.g.position.set(x+rand(-6,6),0,z-8);e.entering=0;e.fire=.4;e.speed=0;}},700);}window.__game={propDbg(n){const c=levelRoot.children.find(c=>c.userData.prop==n);c.updateMatrixWorld(true);const out=[];c.traverse(o=>{if(o.isMesh){const p=o.geometry.attributes.position,i=o.geometry.index;const v=new THREE.Vector3().fromBufferAttribute(p,i.getX(0)).applyMatrix4(o.matrixWorld);out.push([o.name,i.count,v.toArray().map(x=>+x.toFixed(2)),o.visible,o.material.visible,o.material.opacity,o.material.transparent,o.material.alphaTest])}});return JSON.stringify({pos:c.position.toArray(),sc:c.scale.x,out});},propsAt(n){return levelRoot.children.filter(c=>c.userData.prop==n).map(c=>[+c.position.x.toFixed(1),+c.position.y.toFixed(1),+c.position.z.toFixed(1),+c.rotation.y.toFixed(2)]);},lightUp(){NIGHT.hemi=2.4;hemi.intensity=2.4;scene.fog.far=420;scene.fog.near=200;scene.add(new THREE.AmbientLight(0xffffff,2.2));renderer.toneMappingExposure=1.3;},propTris(){const out={};for(const c of levelRoot.children){const n=c.userData.prop||('_'+(c.type));let t=0;c.traverse(o=>{if(o.isMesh&&o.geometry){const g=o.geometry;t+=(g.index?g.index.count:g.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);}});out[n]=out[n]||[0,0];out[n][0]++;out[n][1]+=t;}return out;},async probe(ns){await Promise.all(ns.map(loadModel));const out={};for(const n of ns){const g=MODELS[n];if(!g){out[n]='MISSING';continue;}g.scene.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g.scene);const nodes=[];g.scene.traverse(o=>{if(o.isMesh)nodes.push(o.name);});out[n]={min:bb.min.toArray().map(v=>+v.toFixed(2)),max:bb.max.toArray().map(v=>+v.toFixed(2)),meshes:nodes.length,names:nodes.slice(0,24)};}return out;},get state(){return state},MIS,FLOW,PASS,get BOUNDS(){return BOUNDS},get waveState(){return waveState},nav(x,z){return FLOW.on?flowTo(P.pos,x,z):null;},P,enemies,WEAPONS,get wave(){return wave},get score(){return score},get kills(){return kills},get fps(){return fps},
  begin(){window.__noPause=true;begin();},keys,setMouse(v){mouseDown=v},look(y,p){P.yaw=y;P.pitch=p},skipTo(i){waveState='rest';waveTimer=0;wave=i-1;},
  god(){P.hp=1e9},spawn:spawnEnemy,loadLevel,get level(){return LEVEL},
  sim(sec,ai){for(let t=0;t<sec;t+=1/60){if(state=='cards')pickCard(Math.floor(Math.random()*cardOpts.length));if(ai)ai();if(state=='play'||state=='over')step(1/60,1/60);}return {state,wave,kills,score,n:enemies.length,hp:Math.round(P.hp),ammo:WEAPONS.map(w=>w.ammo)};},
